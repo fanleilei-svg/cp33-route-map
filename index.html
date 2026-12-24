@@ -46,6 +46,10 @@ a{color:inherit}
 .hall-no{position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .hall-card small{display:block;color:var(--red);font-weight:700;font-size:12px;margin:4px 0 2px 30px}
 .hall-card em{display:block;font-style:normal;color:var(--muted);font-size:11px;margin-left:30px}
+.info-body{padding:0 14px 14px;font-size:13px;color:#3f4660}
+.info-body p{margin:0 0 9px}
+.info-body b{color:#18204a}
+.info-body .small{font-size:11.5px;color:var(--muted);margin-bottom:10px}
 .note-strip{background:#fff8e6;border:1px solid #f3dfae;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#5a4a24;margin-bottom:16px}
 .note-strip b{color:#8a5a00}
 .hall-header{margin:2px 0 12px}
@@ -116,6 +120,16 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   <div class="card-head"><h2>场馆总览动线</h2><span class="hint">点击下方馆卡片看分馆地图</span></div>
   <div class="map-wrap square"><img src="./assets/overview.jpg" alt="CP33 场馆总览动线图" loading="eager"></div>
 </div>
+<div class="card info-card">
+  <div class="card-head"><h2>官方入场 / 离场路线</h2><span class="hint">据 CP33 官方笔记整理</span></div>
+  <div class="info-body">
+    <p><b>普通票入场：</b>地铁2号线国家会展中心站 <b>5/6 号口</b> → 南广场 → <b>7.1馆</b>安检检票 → 缓冲区 → 到 <b>1.1 馆</b>开始扫摊（特殊着装普票过分流点后走橙色路线进东登录厅安检）。</p>
+    <p><b>VIP票入场：</b>地铁2号线 <b>5/6 号口</b> → 经北广场 → <b>2号馆和1号馆之间通道</b>安检检票 → 直接入场到 1.1（特殊着装 VIP 走同一路线）。</p>
+    <p><b>地铁2号线离场：</b>官方推荐出口为 <b>4号馆5号馆之间</b> 或 <b>5号馆6号馆之间</b>，经天桥到地铁2号线。扫完 4.1 后走 4.1 东侧出口 → 中央广场 → <b>4/5号馆之间出口</b>过天桥去 2 号线；如该出口临时关闭，改走 5/6 号馆之间出口。</p>
+    <p class="small">出口开放/关闭时间以现场实时广播和工作人员指引为准；无票人员请勿在场馆外围观逗留。</p>
+    <a class="btn-link" href="https://www.xiaohongshu.com/explore/6b2cb958000000000401b16c?xsec_token=CBn9GdwPzLfQjTwaqbhMr-yRA5cKguS28Tl0egL6Hqox0=&xsec_source=app_share" target="_blank" rel="noopener noreferrer">官方原笔记：CP33 入场&amp;离场路线 ↗</a>
+  </div>
+</div>
 <div class="hall-grid">
   <button class="hall-card" data-goto="1.1"><span class="hall-no">1</span><b>1.1 同人壹馆</b><small>点位 1–12 · 12 个摊位</small><em>创摊区 → C 排 → G 排 → 西南区</em></button>
   <button class="hall-card" data-goto="2.1"><span class="hall-no">2</span><b>2.1 同人贰馆</b><small>点位 13–15 · 4 个摊位</small><em>全部在下半区，扫完直接去 3.1</em></button>
@@ -123,12 +137,12 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   <button class="hall-card" data-goto="4.1"><span class="hall-no">4</span><b>4.1 同人肆馆</b><small>点位 18–24 · 9 个摊位</small><em>北半区→南半区，东侧出口去 2 号线</em></button>
 </div>
 <div class="note-strip">
-  <b>现场提醒：</b>从 1.1 入场一路向西扫完四馆，最后从 4.1 东侧出口经中央广场去 2 号线。肆F24 约 11:00 开摊 · 壹C66 约 10:30 · 肆V16 10:00 开摊。地图上的数字圈和下方点位卡片都可以直接跳转小红书原笔记看制品。
+  <b>现场提醒：</b>从 1.1 入场一路向西扫完四馆，最后从 4.1 东侧出口经中央广场，走 4/5 号馆之间天桥去 2 号线。肆F24 约 11:00 开摊 · 壹C66 约 10:30 · 肆V16 10:00 开摊。地图上的数字圈和下方点位卡片都可以直接跳转小红书原笔记看制品。
 </div>
 </section><section id="tab-1.1" class="tab-panel" data-panel="1.1">
 <div class="hall-header">
   <div class="hall-title"><span class="hall-badge">1.1</span><div><h2>1.1 同人壹馆</h2><p>先创摊区，再 C 排、G 排，最后西南区 N/R/S/Q 排</p></div></div>
-  <div class="hall-route">东南侧入口进 → 南侧连廊去 2.1 · 点位 1–12</div>
+  <div class="hall-route">官方入场后从 1.1 开始 → 南侧连廊去 2.1 · 点位 1–12</div>
 </div>
 <div class="card map-card">
   <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
@@ -320,7 +334,7 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
 </section><section id="tab-4.1" class="tab-panel" data-panel="4.1">
 <div class="hall-header">
   <div class="hall-title"><span class="hall-badge">4.1</span><div><h2>4.1 同人肆馆</h2><p>先北半区 F/I/O/M 排，再南半区 Z/V 排，东侧出口离场</p></div></div>
-  <div class="hall-route">北侧 3.1 连廊进 → 东侧出口经中央广场去 2 号线 · 点位 18–24</div>
+  <div class="hall-route">北侧 3.1 连廊进 → 东侧出口 → 中央广场 → 4/5号馆之间天桥 → 2 号线 · 点位 18–24</div>
 </div>
 <div class="card map-card">
   <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
