@@ -31,10 +31,10 @@ a{color:inherit}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 10px}
 .card-head h2{margin:0;font-size:16px}
 .hint{font-size:11px;color:var(--muted);text-align:right}
-.map-wrap{padding:0 10px 10px}
-.map-wrap img{width:100%;display:block;border-radius:10px}
 .map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 10px 10px}
 .map-stage{position:relative;width:100%;min-width:760px;border-radius:10px;overflow:hidden;background:#eef5fb}
+.zoom-btn{display:none;border:1px solid #f3c5cd;background:#fff1f3;color:var(--red);font-weight:800;font-size:12px;border-radius:999px;padding:6px 11px;cursor:pointer;font-family:inherit}
+.zoom-btn::before{content:"⤢";margin-right:4px}
 .map-stage img{display:block;width:100%;height:100%;object-fit:cover}
 .hotspot{position:absolute;width:42px;height:42px;margin:0;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;background:rgba(255,226,74,.08);border:2px solid rgba(214,47,75,0);transition:.15s;z-index:2}
 .hotspot span{opacity:0;font-size:12px;font-weight:800;color:var(--red)}
@@ -77,21 +77,79 @@ a{color:inherit}
 .btn-link:hover{background:var(--red-dark)}
 footer{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
 footer a{color:var(--red);font-weight:700;text-decoration:none}
+.map-modal{position:fixed;inset:0;z-index:200;display:none;background:#0f1535}
+.map-modal.active{display:flex;flex-direction:column}
+.modal-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;background:#18204a;color:#fff}
+.modal-title{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-actions{display:flex;gap:6px;flex:0 0 auto}
+.modal-actions button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;min-width:38px;height:36px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;padding:0 10px}
+.modal-actions .close-btn{background:#fff;color:var(--ink);font-size:13px}
+.modal-hint{flex:0 0 auto;background:#fff8e6;color:#7a5a00;font-size:11.5px;padding:6px 12px;text-align:center;border-bottom:1px solid #f0e0b5}
+.modal-scroll{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;background:#eef5fb;padding:10px;touch-action:pan-x pan-y}
+#modalMount{display:inline-block;min-width:100%}
+#modalMount .map-stage{min-width:0;width:1200px;max-width:none;border-radius:10px;overflow:visible}
+#modalMount .hotspot{display:flex}
+body.modal-open{overflow:hidden}
 @media (max-width:720px){
-  .hero h1{font-size:24px}
-  .stats{grid-template-columns:repeat(4,1fr);gap:6px}
-  .stat b{font-size:19px}
-  .hall-grid{grid-template-columns:1fr 1fr;gap:8px}
-  .hall-card b{font-size:13.5px}
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+  .wrap{padding:0 10px}
+  .tabs{padding:8px 10px;gap:6px}
+  .tab{padding:7px 12px;font-size:13px}
+  .hero{border-radius:16px;padding:16px 14px 14px;margin-bottom:12px}
+  .hero h1{font-size:22px;margin:4px 0 3px}
+  .hero-kicker{font-size:11px;line-height:1.45}
+  .hero-sub{font-size:13.5px;line-height:1.5}
+  .stats{gap:6px;margin-top:12px}
+  .stat{padding:7px 2px;border-radius:10px}
+  .stat b{font-size:18px}
+  .stat span{font-size:10px}
+  .card{border-radius:14px;margin-bottom:12px}
+  .card-head{padding:11px 12px 8px;flex-wrap:wrap;gap:6px}
+  .card-head h2{font-size:15px}
+  .hint{display:none}
+  .zoom-btn{display:inline-flex;align-items:center}
+  .map-scroll{overflow:visible;padding:0 8px 8px}
+  .map-stage{min-width:0;width:100%;cursor:zoom-in}
+  .hotspot{display:none}
+  .hall-header{margin:2px 0 10px}
+  .hall-badge{width:42px;height:42px;border-radius:12px;font-size:14px}
+  .hall-title h2{font-size:18px}
+  .hall-title p{font-size:12px}
+  .hall-route{font-size:12px;line-height:1.55;padding:7px 9px}
+  .info-body{padding:0 12px 12px;font-size:12.5px;line-height:1.7}
+  .info-body p{margin-bottom:8px}
+  .info-body .btn-link{width:100%;justify-content:center}
+  .note-strip{font-size:12px;line-height:1.65;padding:9px 10px;border-radius:10px;margin-bottom:12px}
+  .hall-grid{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .hall-card{border-radius:12px;padding:10px 9px 9px}
+  .hall-no{width:20px;height:20px;font-size:11px;left:8px;top:9px}
+  .hall-card b{font-size:13px;margin-left:24px;line-height:1.35}
+  .hall-card small{font-size:11px;margin-left:24px;margin-top:3px}
   .hall-card em{display:none}
-  .map-stage{min-width:720px}
-  .stop-card{padding:11px}
-  .booth,.stop-name{font-size:14px}
-  .summary{font-size:12.5px}
+  .stop-list{gap:9px;margin-bottom:14px}
+  .stop-card{padding:11px 10px;gap:9px;border-radius:13px}
+  .stop-num{width:29px;height:29px;font-size:13px}
+  .stop-head{gap:5px;margin-bottom:3px}
+  .booth,.stop-name{font-size:13.5px;line-height:1.35}
+  .author{font-size:11px}
+  .summary{font-size:12.5px;line-height:1.65;margin-bottom:9px}
+  .links{flex-direction:column;align-items:stretch;gap:7px}
+  .btn-link{justify-content:center;padding:10px 12px;font-size:13px}
+  footer{font-size:11px;line-height:1.7;padding:0 8px}
+  .modal-hint{font-size:11px;padding:5px 10px}
+  #modalMount{padding-bottom:20px}
 }
-@media (max-width:420px){
+@media (max-width:390px){
+  .hall-grid{grid-template-columns:1fr 1fr}
+  .hall-card b{font-size:12.5px}
+  .hero h1{font-size:21px}
+}
+@media (max-width:350px){
   .hall-grid{grid-template-columns:1fr}
-  .map-stage{min-width:680px}
+}
+@media (min-width:721px){
+  .map-stage{cursor:default}
 }
 </style>
 </head>
@@ -117,9 +175,11 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
     <div class="stat"><b>4</b><span>街道/待公布</span></div>
   </div>
 </div>
-<div class="card map-card">
-  <div class="card-head"><h2>场馆总览动线</h2><span class="hint">点击下方馆卡片看分馆地图</span></div>
-  <div class="map-wrap square"><img src="./assets/overview.webp" alt="CP33 场馆总览动线图" width="1100" height="1100" loading="eager" fetchpriority="high" decoding="async"></div>
+<div class="card map-card" data-map-title="场馆总览动线">
+  <div class="card-head"><h2>场馆总览动线</h2><span class="hint">点击下方馆卡片看分馆地图</span><button class="zoom-btn" type="button">放大看地图</button></div>
+  <div class="map-scroll"><div class="map-stage overview-stage" style="aspect-ratio:1/1">
+    <img src="./assets/overview.webp" alt="CP33 场馆总览动线图" width="1100" height="1100" loading="eager" fetchpriority="high" decoding="async">
+  </div></div>
 </div>
 <div class="card info-card">
   <div class="card-head"><h2>官方入场 / 离场路线</h2><span class="hint">据 CP33 官方笔记整理</span></div>
@@ -145,8 +205,8 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   <div class="hall-title"><span class="hall-badge">1.1</span><div><h2>1.1 同人壹馆</h2><p>先创摊区，再 C 排、G 排，最后西南区 N/R/S/Q 排</p></div></div>
   <div class="hall-route">官方入场后从 1.1 开始 → 南侧连廊去 2.1 · 点位 1–12</div>
 </div>
-<div class="card map-card">
-  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+<div class="card map-card" data-map-title="1.1 同人壹馆 路线图">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">点数字圆圈跳转小红书 · 手机端点地图放大</span><button class="zoom-btn" type="button">放大看地图</button></div>
   <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
     <img src="./assets/map-1.1.webp" alt="1.1 同人壹馆 路线图" width="1400" height="670" loading="lazy" decoding="async">
     <a class="hotspot" href="https://www.xiaohongshu.com/explore/6b27c3100000000013008b41?xsec_token=ABplUfJsxqz-3_QWg0EAFgps76JYv9jRVJ6H2dhMy-yVE=&amp;xsec_source=pc_board" target="_blank" rel="noopener noreferrer" style="left:58.644%;top:63.889%" title="#1 创208 又没人看" aria-label="#1 创208 又没人看"><span>1</span></a>
@@ -266,8 +326,8 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   <div class="hall-title"><span class="hall-badge">2.1</span><div><h2>2.1 同人贰馆</h2><p>点位都在下半区：X / W / T 排，扫完直接去 3.1</p></div></div>
   <div class="hall-route">北侧 1.1 连廊进 → 南侧连廊去 3.1 · 点位 13–15</div>
 </div>
-<div class="card map-card">
-  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+<div class="card map-card" data-map-title="2.1 同人贰馆 路线图">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">点数字圆圈跳转小红书 · 手机端点地图放大</span><button class="zoom-btn" type="button">放大看地图</button></div>
   <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
     <img src="./assets/map-2.1.webp" alt="2.1 同人贰馆 路线图" width="1400" height="670" loading="lazy" decoding="async">
     <a class="hotspot" href="https://www.xiaohongshu.com/explore/6b2a57e9000000000d004eb7?xsec_token=ABe88vFHJDoiRzvaSPXAN8CCMbtEt94Am3F9iyIVcV-nU=&amp;xsec_source=pc_board" target="_blank" rel="noopener noreferrer" style="left:51.773%;top:60.000%" title="#13 贰X14 + X70 一番朔 / 海拉鲁扭蛋店" aria-label="#13 贰X14 + X70 一番朔 / 海拉鲁扭蛋店"><span>13</span></a>
@@ -306,8 +366,8 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   <div class="hall-title"><span class="hall-badge">3.1</span><div><h2>3.1 同人叁馆</h2><p>先上半区 D 排，再去右下角 Q 排</p></div></div>
   <div class="hall-route">北侧 2.1 连廊进 → 南侧连廊去 4.1 · 点位 16–17</div>
 </div>
-<div class="card map-card">
-  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+<div class="card map-card" data-map-title="3.1 同人叁馆 路线图">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">点数字圆圈跳转小红书 · 手机端点地图放大</span><button class="zoom-btn" type="button">放大看地图</button></div>
   <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
     <img src="./assets/map-3.1.webp" alt="3.1 同人叁馆 路线图" width="1400" height="670" loading="lazy" decoding="async">
     <a class="hotspot" href="https://www.xiaohongshu.com/explore/6b2b904f000000000b0391e2?xsec_token=ABfDVb566ZJWkDz-r62x8VqV4f9-BU5YP9zeOKUA5Cw-w=&amp;xsec_source=pc_board" target="_blank" rel="noopener noreferrer" style="left:63.874%;top:29.074%" title="#16 叁D02 鉄🦔" aria-label="#16 叁D02 鉄🦔"><span>16</span></a>
@@ -337,8 +397,8 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   <div class="hall-title"><span class="hall-badge">4.1</span><div><h2>4.1 同人肆馆</h2><p>先北半区 F/I/O/M 排，再南半区 Z/V 排，东侧出口离场</p></div></div>
   <div class="hall-route">北侧 3.1 连廊进 → 东侧出口 → 中央广场 → 4/5号馆之间天桥 → 2 号线 · 点位 18–24</div>
 </div>
-<div class="card map-card">
-  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+<div class="card map-card" data-map-title="4.1 同人肆馆 路线图">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">点数字圆圈跳转小红书 · 手机端点地图放大</span><button class="zoom-btn" type="button">放大看地图</button></div>
   <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
     <img src="./assets/map-4.1.webp" alt="4.1 同人肆馆 路线图" width="1400" height="670" loading="lazy" decoding="async">
     <a class="hotspot" href="https://www.xiaohongshu.com/explore/6b1d1bcc00000000040277c6?xsec_token=ABD0Oh7AznokDK_eUEclLyg80gzrZZKFkX4es-jSydu8M=&amp;xsec_source=pc_board" target="_blank" rel="noopener noreferrer" style="left:58.732%;top:43.148%" title="#18 肆F23 + F24 星露谷街道两摊" aria-label="#18 肆F23 + F24 星露谷街道两摊"><span>18</span></a>
@@ -447,6 +507,18 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
   路线信息整理自小红书「CP33」收藏夹 · 以作者原笔记/评论最新信息为准
 </footer>
 </div>
+<div class="map-modal" id="mapModal" aria-hidden="true">
+  <div class="modal-top">
+    <div class="modal-title" id="modalTitle">路线图</div>
+    <div class="modal-actions">
+      <button type="button" id="zoomOut" aria-label="缩小">−</button>
+      <button type="button" id="zoomIn" aria-label="放大">＋</button>
+      <button type="button" class="close-btn" id="mapModalClose">关闭</button>
+    </div>
+  </div>
+  <div class="modal-hint">拖动查看 · 点 ＋/− 缩放 · 点数字圆圈直接跳转小红书</div>
+  <div class="modal-scroll" id="modalScroll"><div id="modalMount"></div></div>
+</div>
 <script>
 (function(){
   const tabs=[...document.querySelectorAll('.tab')];
@@ -456,12 +528,82 @@ footer a{color:var(--red);font-weight:700;text-decoration:none}
     tabs.forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
     panels.forEach(p=>p.classList.toggle('active',p.dataset.panel===key));
     if(location.hash.slice(1)!==key) history.replaceState(null,'','#'+key);
+    const activeTab=tabs.find(t=>t.dataset.tab===key);
+    if(activeTab&&activeTab.scrollIntoView) activeTab.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
     window.scrollTo({top:0,behavior:'auto'});
   }
   tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab)));
   document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.goto)));
   window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'overview'));
   show(location.hash.slice(1)||'overview');
+
+  // Mobile map viewer
+  const modal=document.getElementById('mapModal');
+  const modalTitle=document.getElementById('modalTitle');
+  const modalScroll=document.getElementById('modalScroll');
+  const modalMount=document.getElementById('modalMount');
+  let modalStage=null, currentWidth=1200, maxWidth=2600, minWidth=600;
+  function setWidth(w){
+    if(!modalStage) return;
+    w=Math.max(minWidth,Math.min(maxWidth,Math.round(w)));
+    const oldW=modalStage.getBoundingClientRect().width||w;
+    const ratio=w/oldW;
+    const cx=(modalScroll.scrollLeft+modalScroll.clientWidth/2)*ratio;
+    const cy=(modalScroll.scrollTop+modalScroll.clientHeight/2)*ratio;
+    currentWidth=w;
+    modalStage.style.width=w+'px';
+    modalStage.style.minWidth=w+'px';
+    requestAnimationFrame(()=>{
+      modalScroll.scrollLeft=Math.max(0,cx-modalScroll.clientWidth/2);
+      modalScroll.scrollTop=Math.max(0,cy-modalScroll.clientHeight/2);
+    });
+  }
+  function openMap(card){
+    const stage=card.querySelector('.map-stage');
+    if(!stage) return;
+    const isOverview=stage.classList.contains('overview-stage');
+    modalTitle.textContent=card.dataset.mapTitle||'路线图';
+    modalMount.innerHTML='';
+    const clone=stage.cloneNode(true);
+    clone.querySelectorAll('img').forEach(img=>{img.loading='eager';});
+    clone.querySelectorAll('.hotspot').forEach(a=>{
+      a.addEventListener('click',()=>{ setTimeout(closeMap,150); });
+    });
+    modalMount.appendChild(clone);
+    modalStage=clone;
+    maxWidth=isOverview?2400:2600;
+    currentWidth=isOverview?1100:1500;
+    modalStage.style.width=currentWidth+'px';
+    modalStage.style.minWidth=currentWidth+'px';
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden','false');
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(()=>{
+      modalScroll.scrollLeft=Math.max(0,(modalScroll.scrollWidth-modalScroll.clientWidth)/2);
+      modalScroll.scrollTop=Math.max(0,(modalScroll.scrollHeight-modalScroll.clientHeight)/2);
+    });
+  }
+  function closeMap(){
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden','true');
+    document.body.classList.remove('modal-open');
+    modalMount.innerHTML='';
+    modalStage=null;
+  }
+  document.querySelectorAll('.map-card').forEach(card=>{
+    const btn=card.querySelector('.zoom-btn');
+    if(btn) btn.addEventListener('click',e=>{e.stopPropagation();openMap(card);});
+    const stage=card.querySelector('.map-stage');
+    if(stage) stage.addEventListener('click',()=>{
+      if(window.matchMedia('(max-width:720px)').matches) openMap(card);
+    });
+  });
+  document.getElementById('zoomIn').addEventListener('click',()=>setWidth(currentWidth*1.25));
+  document.getElementById('zoomOut').addEventListener('click',()=>setWidth(currentWidth/1.25));
+  document.getElementById('mapModalClose').addEventListener('click',closeMap);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&modal.classList.contains('active')) closeMap();
+  });
 })();
 </script>
 </body>
