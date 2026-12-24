@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CP33 扫摊路线地图</title>
+<meta name="description" content="CP33 四馆扫摊路线：4.1→3.1→2.1→1.1，共 24 个点位，点击跳转小红书原笔记看制品。">
+<style>
+:root{--bg:#fbf8f1;--card:#fff;--ink:#18204a;--muted:#6b7280;--red:#d62f4b;--red-dark:#b51f39;--orange:#f0532f;--yellow:#ffe24a;--navy:#1b2a6b;--line:#eadfce;--soft:#f4ecdf;--green:#0e9f6e;--blue:#2367c9;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-height:1.55;padding-bottom:48px}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+.tabs{position:sticky;top:0;z-index:50;background:rgba(251,248,241,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 10px rgba(214,47,75,.25)}
+.tab-panel{display:none;padding-top:14px}
+.tab-panel.active{display:block}
+.hero{background:linear-gradient(135deg,#1b2a6b 0%,#2d3f8f 55%,#d62f4b 140%);color:#fff;border-radius:20px;padding:20px 18px 16px;margin-bottom:14px;box-shadow:0 10px 24px rgba(27,42,107,.18)}
+.hero-kicker{font-size:12px;letter-spacing:.06em;opacity:.85;font-weight:600}
+.hero h1{margin:6px 0 4px;font-size:28px;line-height:1.2;letter-spacing:.01em}
+.hero-sub{margin:0;font-size:15px;font-weight:700;color:#ffe24a}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:11px;opacity:.88}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px rgba(24,32,74,.05);overflow:hidden;margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 10px}
+.card-head h2{margin:0;font-size:16px}
+.hint{font-size:11px;color:var(--muted);text-align:right}
+.map-wrap{padding:0 10px 10px}
+.map-wrap img{width:100%;display:block;border-radius:10px}
+.map-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 10px 10px}
+.map-stage{position:relative;width:100%;min-width:760px;border-radius:10px;overflow:hidden;background:#eef5fb}
+.map-stage img{display:block;width:100%;height:100%;object-fit:cover}
+.hotspot{position:absolute;width:42px;height:42px;margin:0;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;background:rgba(255,226,74,.08);border:2px solid rgba(214,47,75,0);transition:.15s;z-index:2}
+.hotspot span{opacity:0;font-size:12px;font-weight:800;color:var(--red)}
+.hotspot:hover,.hotspot:focus-visible{background:rgba(255,226,74,.35);border-color:var(--red);box-shadow:0 0 0 4px rgba(214,47,75,.15)}
+.hotspot:hover span,.hotspot:focus-visible span{opacity:1}
+.hall-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.hall-card{text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;cursor:pointer;position:relative;box-shadow:0 2px 8px rgba(24,32,74,.04);transition:.15s;font-family:inherit;color:var(--ink)}
+.hall-card:hover{border-color:var(--red);transform:translateY(-1px);box-shadow:0 6px 16px rgba(214,47,75,.12)}
+.hall-card b{display:block;font-size:15px;margin-left:30px}
+.hall-no{position:absolute;left:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.hall-card small{display:block;color:var(--red);font-weight:700;font-size:12px;margin:4px 0 2px 30px}
+.hall-card em{display:block;font-style:normal;color:var(--muted);font-size:11px;margin-left:30px}
+.note-strip{background:#fff8e6;border:1px solid #f3dfae;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#5a4a24;margin-bottom:16px}
+.note-strip b{color:#8a5a00}
+.hall-header{margin:2px 0 12px}
+.hall-title{display:flex;gap:10px;align-items:center}
+.hall-badge{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 4px 10px rgba(240,83,47,.25)}
+.hall-badge.star{background:#7c5cff;font-size:20px}
+.hall-title h2{margin:0;font-size:20px;line-height:1.25}
+.hall-title p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.hall-route{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--navy);background:#eef2ff;border:1px solid #dbe3ff;border-radius:10px;padding:7px 10px}
+.stop-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.stop-card{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(24,32,74,.04)}
+.stop-num{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--yellow);border:2px solid var(--navy);color:var(--navy);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.stop-num.star{background:#efe9ff;border-color:#7c5cff;color:#5b3df0}
+.stop-body{min-width:0;flex:1}
+.stop-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
+.booth{font-weight:800;color:var(--red);font-size:15px;letter-spacing:.01em}
+.stop-name{font-weight:800;font-size:15px}
+.author{font-size:12px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;color:#5b3df0;background:#efe9ff;border-radius:999px;padding:1px 8px}
+.summary{margin:2px 0 8px;font-size:13px;color:#3f4660}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.btn-link{display:inline-flex;align-items:center;gap:4px;text-decoration:none;background:var(--red);color:#fff;font-weight:700;font-size:12.5px;padding:7px 11px;border-radius:999px;box-shadow:0 2px 6px rgba(214,47,75,.18)}
+.btn-link span{font-size:11px;opacity:.9}
+.btn-link:hover{background:var(--red-dark)}
+footer{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+footer a{color:var(--red);font-weight:700;text-decoration:none}
+@media (max-width:720px){
+  .hero h1{font-size:24px}
+  .stats{grid-template-columns:repeat(4,1fr);gap:6px}
+  .stat b{font-size:19px}
+  .hall-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .hall-card b{font-size:13.5px}
+  .hall-card em{display:none}
+  .map-stage{min-width:720px}
+  .stop-card{padding:11px}
+  .booth,.stop-name{font-size:14px}
+  .summary{font-size:12.5px}
+}
+@media (max-width:420px){
+  .hall-grid{grid-template-columns:1fr}
+  .map-stage{min-width:680px}
+}
+</style>
+</head>
+<body>
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="overview">总览</button>
+  <button class="tab" data-tab="4.1">4.1 肆馆</button>
+  <button class="tab" data-tab="3.1">3.1 叁馆</button>
+  <button class="tab" data-tab="2.1">2.1 贰馆</button>
+  <button class="tab" data-tab="1.1">1.1 壹馆</button>
+  <button class="tab" data-tab="extra">街道/待公布</button>
+</nav>
+<div class="wrap">
+<section id="tab-overview" class="tab-panel active" data-panel="overview">
+<div class="hero">
+  <div class="hero-kicker">COMICUP 33 · 12.26–12.27 · 国家会展中心（上海）</div>
+  <h1>CP33 扫摊路线地图</h1>
+  <p class="hero-sub">4.1 同人肆馆 → 3.1 同人叁馆 → 2.1 同人贰馆 → 1.1 同人壹馆</p>
+  <div class="stats">
+    <div class="stat"><b>24</b><span>点位</span></div>
+    <div class="stat"><b>27</b><span>固定摊位</span></div>
+    <div class="stat"><b>4</b><span>同人馆</span></div>
+    <div class="stat"><b>4</b><span>街道/待公布</span></div>
+  </div>
+</div>
+<div class="card map-card">
+  <div class="card-head"><h2>场馆总览动线</h2><span class="hint">点击下方馆卡片看分馆地图</span></div>
+  <div class="map-wrap square"><img src="./assets/overview.jpg" alt="CP33 场馆总览动线图" loading="eager"></div>
+</div>
+<div class="hall-grid">
+  <button class="hall-card" data-goto="4.1"><span class="hall-no">1</span><b>4.1 同人肆馆</b><small>点位 1–7 · 9 个摊位</small><em>先南半区再北半区，F 排最后</em></button>
+  <button class="hall-card" data-goto="3.1"><span class="hall-no">2</span><b>3.1 同人叁馆</b><small>点位 8–9 · 2 个摊位</small><em>Q 排在右下角，D 排在上半区</em></button>
+  <button class="hall-card" data-goto="2.1"><span class="hall-no">3</span><b>2.1 同人贰馆</b><small>点位 10–12 · 4 个摊位</small><em>全部在下半区，扫完直接去 1.1</em></button>
+  <button class="hall-card" data-goto="1.1"><span class="hall-no">4</span><b>1.1 同人壹馆</b><small>点位 13–24 · 12 个摊位</small><em>西南区→G 排→C 排→创摊区</em></button>
+</div>
+<div class="note-strip">
+  <b>现场提醒：</b>肆F24 约 11:00 开摊 · 壹C66 约 10:30 · 肆V16 10:00 开摊。地图上的数字圈和下方点位卡片都可以直接跳转小红书原笔记看制品；组合摊位会列出多篇笔记。
+</div>
+</section><section id="tab-4.1" class="tab-panel" data-panel="4.1">
+<div class="hall-header">
+  <div class="hall-title"><span class="hall-badge">4.1</span><div><h2>4.1 同人肆馆</h2><p>先南半区、再绕北半区，F23/F24 放最后（约 11:00 开摊）</p></div></div>
+  <div class="hall-route">中央广场东侧入口进 → 北侧连廊去 3.1 · 点位 1–7</div>
+</div>
+<div class="card map-card">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+  <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
+    <img src="./assets/map-4.1.jpg" alt="4.1 同人肆馆 路线图" loading="lazy">
+    <a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b28f8b700000000060266be?xsec_token=ABFleHqZV5f30E7IVzbyHDRYxotoOJJz_x6gVqfQtwOmI=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:58.732%;top:62.593%" title="#1 肆V16 人情公园小卖部" aria-label="#1 肆V16 人情公园小卖部"><span>1</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b292cf200000000060240cb?xsec_token=ABbxtyLUj9RhzyNOEFgC50wQZbpATmFkO8ozkmxnSLE5Y=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:48.537%;top:53.241%" title="#2 肆Z72 当众盖楼" aria-label="#2 肆Z72 当众盖楼"><span>2</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27b6ef000000000202e863?xsec_token=ABplUfJsxqz-3_QWg0EAFgptUNmsXDeu1Cd8FSgpWVvW4=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:48.537%;top:58.241%" title="#3 肆Z64 aaa尖叫主唱批发" aria-label="#3 肆Z64 aaa尖叫主唱批发"><span>3</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b266643000000000902ef9d?xsec_token=ABWPqa3mQn07cqE7X4XDM0BgRvCpeIAHCxN-744uKzDZg=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:38.121%;top:28.704%" title="#4 肆M66 怪化猫" aria-label="#4 肆M66 怪化猫"><span>4</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2897c2000000001b028566?xsec_token=ABFleHqZV5f30E7IVzbyHDRQHIrLGFar6JcCmOPKrDwYo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:34.353%;top:29.167%" title="#5 肆O01 + O02 乡村基老味道 / 温双大骨汤" aria-label="#5 肆O01 + O02 乡村基老味道 / 温双大骨汤"><span>5</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b29c128000000002503873a?xsec_token=ABbxtyLUj9RhzyNOEFgC50wZx9JClvwpZxsMIS_B9CGMo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:50.887%;top:43.519%" title="#6 肆I33 爱丽丝疯狂回归-泪水谷" aria-label="#6 肆I33 爱丽丝疯狂回归-泪水谷"><span>6</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b1d1bcc00000000040277c6?xsec_token=ABD0Oh7AznokDK_eUEclLyg80gzrZZKFkX4es-jSydu8M=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:58.732%;top:43.148%" title="#7 肆F23 + F24 星露谷街道两摊" aria-label="#7 肆F23 + F24 星露谷街道两摊"><span>7</span></a>
+  </div></div>
+</div>
+<div class="stop-list">
+<article class="stop-card">
+  <div class="stop-num">1</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆V16</span><span class="stop-name">人情公园小卖部</span><span class="author">@ZakkiG</span></div>
+    <p class="summary">新刊漫画《Girls Just Want to Have Fun》、既刊漫画《异议无效的游戏世界》、小说《日落大道》、无料小说《Summer Crescendo》；另有 F1 3316、纸房子、街霸6 等制品与无料。双日 10:00 开摊。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b28f8b700000000060266be?xsec_token=ABFleHqZV5f30E7IVzbyHDRYxotoOJJz_x6gVqfQtwOmI=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：人情公园小卖部 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">2</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆Z72</span><span class="stop-name">当众盖楼</span><span class="author">@葉鴉</span></div>
+    <p class="summary">欧美-海外摇滚。150+p 新画集（21–26年作品），以及 X战警/查/魔法坏女巫/mcr 等贴纸、吧唧、明信片、海报。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b292cf200000000060240cb?xsec_token=ABbxtyLUj9RhzyNOEFgC50wQZbpATmFkO8ozkmxnSLE5Y=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：当众盖楼 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">3</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆Z64</span><span class="stop-name">aaa尖叫主唱批发</span><span class="author">@米亚一般通过</span></div>
+    <p class="summary">欧美摇滚街道。mcr / 披头士 / ptv / fob / blur 相关同人制品，双日 10:00 左右开摊。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27b6ef000000000202e863?xsec_token=ABplUfJsxqz-3_QWg0EAFgptUNmsXDeu1Cd8FSgpWVvW4=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：aaa尖叫主唱批发 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">4</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆M66</span><span class="stop-name">怪化猫</span><span class="author">@葎荨酱</span></div>
+    <p class="summary">欧美专区-拔杯街道。怪化猫同人制品，摊位号更新为肆M66；实物图很多，可看原笔记。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b266643000000000902ef9d?xsec_token=ABWPqa3mQn07cqE7X4XDM0BgRvCpeIAHCxN-744uKzDZg=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：怪化猫 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">5</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆O01 + O02</span><span class="stop-name">乡村基老味道 / 温双大骨汤</span><span class="author">@Airy 互排两摊</span></div>
+    <p class="summary">SPN-SD 街道两摊紧挨：肆O01 乡村基老味道、肆O02 温双大骨汤。Airy 的两本画集在这里互排，排队安排见原笔记。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2897c2000000001b028566?xsec_token=ABFleHqZV5f30E7IVzbyHDRQHIrLGFar6JcCmOPKrDwYo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：Airy 互排（两摊） <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">6</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆I33</span><span class="stop-name">爱丽丝疯狂回归-泪水谷</span><span class="author">@大豆蛋白人</span></div>
+    <p class="summary">爱丽丝疯狂回归同人合志/排版参与；现场可领小牙齿。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b29c128000000002503873a?xsec_token=ABbxtyLUj9RhzyNOEFgC50wZx9JClvwpZxsMIS_B9CGMo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：爱丽丝疯狂回归-泪水谷 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">7</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">肆F23 + F24</span><span class="stop-name">星露谷街道两摊</span><span class="author">@桃桃桃桃子啊 / 祈求你不要再次哭泣</span></div>
+    <p class="summary">肆F23 桃桃桃桃子啊：星露谷新刊小甜饼 + 外星人主题盖章本；肆F24 祈求你不要再次哭泣：新刊《隙》《低语》等，约 11:00 开摊。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b1d1bcc00000000040277c6?xsec_token=ABD0Oh7AznokDK_eUEclLyg80gzrZZKFkX4es-jSydu8M=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：F23 蟹黄面摊 <span>↗</span></a><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2940ae000000000901c0e8?xsec_token=ABbxtyLUj9RhzyNOEFgC50wbCOE54xU-NU2D7jUF8Irh0=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：F24 全村最忧郁摊 <span>↗</span></a></div>
+  </div>
+</article>
+</div>
+</section><section id="tab-3.1" class="tab-panel" data-panel="3.1">
+<div class="hall-header">
+  <div class="hall-title"><span class="hall-badge">3.1</span><div><h2>3.1 同人叁馆</h2><p>先右下角 Q 排，再往北 D 排</p></div></div>
+  <div class="hall-route">南侧 4.1 连廊进 → 北侧连廊去 2.1 · 点位 8–9</div>
+</div>
+<div class="card map-card">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+  <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
+    <img src="./assets/map-3.1.jpg" alt="3.1 同人叁馆 路线图" loading="lazy">
+    <a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b28d113000000001600b4d0?xsec_token=ABFleHqZV5f30E7IVzbyHDRdJuyqQbpUKi_XpQDW1gHZo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:73.670%;top:65.741%" title="#8 叁Q19 五金链条专业维修" aria-label="#8 叁Q19 五金链条专业维修"><span>8</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2b904f000000000b0391e2?xsec_token=ABfDVb566ZJWkDz-r62x8VqV4f9-BU5YP9zeOKUA5Cw-w=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:63.874%;top:29.074%" title="#9 叁D02 鉄🦔" aria-label="#9 叁D02 鉄🦔"><span>9</span></a>
+  </div></div>
+</div>
+<div class="stop-list">
+<article class="stop-card">
+  <div class="stop-num">8</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">叁Q19</span><span class="stop-name">五金链条专业维修</span><span class="author">@阿宣宣</span></div>
+    <p class="summary">记忆管理局-何潮街道。摊位名「五金链条专业维修」，具体制品见原笔记。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b28d113000000001600b4d0?xsec_token=ABFleHqZV5f30E7IVzbyHDRdJuyqQbpUKi_XpQDW1gHZo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：五金链条专业维修 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">9</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">叁D02</span><span class="stop-name">鉄🦔</span><span class="author">@鉄🦔</span></div>
+    <p class="summary">叁D02，摊宣；具体制品见原笔记。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2b904f000000000b0391e2?xsec_token=ABfDVb566ZJWkDz-r62x8VqV4f9-BU5YP9zeOKUA5Cw-w=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：鉄🦔 摊宣 <span>↗</span></a></div>
+  </div>
+</article>
+</div>
+</section><section id="tab-2.1" class="tab-panel" data-panel="2.1">
+<div class="hall-header">
+  <div class="hall-title"><span class="hall-badge">2.1</span><div><h2>2.1 同人贰馆</h2><p>所有点位都在下半区，扫完直接去 1.1</p></div></div>
+  <div class="hall-route">南侧 3.1 连廊进 → 北侧连廊去 1.1 · 点位 10–12</div>
+</div>
+<div class="card map-card">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+  <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
+    <img src="./assets/map-2.1.jpg" alt="2.1 同人贰馆 路线图" loading="lazy">
+    <a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27fcd3000000000e000f0b?xsec_token=ABplUfJsxqz-3_QWg0EAFgpj283tGYFD5WthW8MntAYpc=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:61.702%;top:65.278%" title="#10 贰T23 小狗拜拜挂件无料领取点" aria-label="#10 贰T23 小狗拜拜挂件无料领取点"><span>10</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2aacae00000000130051e0?xsec_token=ABe88vFHJDoiRzvaSPXAN8CPJNHIoc2zndUhMjEgPR3No=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:53.723%;top:53.889%" title="#11 贰W71 pencake /《余温》" aria-label="#11 贰W71 pencake /《余温》"><span>11</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2a57e9000000000d004eb7?xsec_token=ABe88vFHJDoiRzvaSPXAN8CCMbtEt94Am3F9iyIVcV-nU=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:51.773%;top:60.000%" title="#12 贰X14 + X70 一番朔 / 海拉鲁扭蛋店" aria-label="#12 贰X14 + X70 一番朔 / 海拉鲁扭蛋店"><span>12</span></a>
+  </div></div>
+</div>
+<div class="stop-list">
+<article class="stop-card">
+  <div class="stop-num">10</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">贰T23</span><span class="stop-name">小狗拜拜挂件无料领取点</span><span class="author">@热芝士汤</span></div>
+    <p class="summary">热芝士汤的无料领取点：小狗拜拜挂件无料需满足申领条件（二选一），可与 壹C79 主摊一起看。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27fcd3000000000e000f0b?xsec_token=ABplUfJsxqz-3_QWg0EAFgpj283tGYFD5WthW8MntAYpc=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：热芝士汤 主花制品/无料规则 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">11</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">贰W71</span><span class="stop-name">pencake /《余温》</span><span class="author">@孢眠子</span></div>
+    <p class="summary">2021–2026 作品合集《余温》，既刊《旷野四时》《Yooloopark鱿乐园》；现场可找作者写 to 签/小涂鸦。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2aacae00000000130051e0?xsec_token=ABe88vFHJDoiRzvaSPXAN8CPJNHIoc2zndUhMjEgPR3No=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：pencake /《余温》 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">12</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">贰X14 + X70</span><span class="stop-name">一番朔 / 海拉鲁扭蛋店</span><span class="author">@一番朔 / 猫鱼</span></div>
+    <p class="summary">贰X14 一番朔「忙得好像西游记里啄米的鸡」：新刊《隙》《低语》等；贰X70 猫鱼「海拉鲁扭蛋店」：塞尔达传说同人、游记与小周边、迷你扭蛋机。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2a57e9000000000d004eb7?xsec_token=ABe88vFHJDoiRzvaSPXAN8CCMbtEt94Am3F9iyIVcV-nU=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：X14 一番朔 <span>↗</span></a><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b23a27d00000000150273f4?xsec_token=ABsrDoaRRxB4nDhEkM2AP_kL5Gm14JnprjdAoudTs81uc=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：X70 海拉鲁扭蛋店 <span>↗</span></a></div>
+  </div>
+</article>
+</div>
+</section><section id="tab-1.1" class="tab-panel" data-panel="1.1">
+<div class="hall-header">
+  <div class="hall-title"><span class="hall-badge">1.1</span><div><h2>1.1 同人壹馆</h2><p>先西南区 S/R/Q/N，再 G 排、C 排，最后创摊区</p></div></div>
+  <div class="hall-route">南侧 2.1 连廊进 → 东南角出口回中央广场 · 点位 13–24</div>
+</div>
+<div class="card map-card">
+  <div class="card-head"><h2>馆内路线图</h2><span class="hint">左右滑动看地图 · 点数字圆圈跳转小红书</span></div>
+  <div class="map-scroll"><div class="map-stage" style="aspect-ratio:2256/1080">
+    <img src="./assets/map-1.1.jpg" alt="1.1 同人壹馆 路线图" loading="lazy">
+    <a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2cbf6c000000000c00d7bc?xsec_token=ABaczwpZcpG2ioYuuswsrgoaooKFaEVK-Slj0h6WppxfU=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:34.264%;top:70.370%" title="#13 壹Q26 主花无料条" aria-label="#13 壹Q26 主花无料条"><span>13</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b265afa0000000015024a7e?xsec_token=ABWPqa3mQn07cqE7X4XDM0BrUMiEmKeDvn-WpQC2vUr1w=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:29.521%;top:57.593%" title="#14 壹S01-03 野菜包子" aria-label="#14 壹S01-03 野菜包子"><span>14</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2a2cdb000000000902f636?xsec_token=ABe88vFHJDoiRzvaSPXAN8CDb8gFQwkIVtYxTs8M216Aw=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:31.915%;top:57.407%" title="#15 壹R01-02 全特种纸本子特典" aria-label="#15 壹R01-02 全特种纸本子特典"><span>15</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b255bf8000000000202ed1e?xsec_token=AB7j0SkZgxLpSNK3DX_vzKklaLIXFhhO5rYi8sYMCygzA=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:40.337%;top:62.500%" title="#16 壹N49 主花无料" aria-label="#16 壹N49 主花无料"><span>16</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b28ba41000000000e0021aa?xsec_token=ABFleHqZV5f30E7IVzbyHDReAfKqnFp0zNJ0oEvcifRiE=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:35.727%;top:47.222%" title="#17 壹G41 大炎女仆" aria-label="#17 壹G41 大炎女仆"><span>17</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2bd8c1000000001b029a4a?xsec_token=ABfDVb566ZJWkDz-r62x8VqQ5e1M1RB49cI6VNW5Ly04Q=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:35.727%;top:38.148%" title="#18 壹G56 75号洗秸精" aria-label="#18 壹G56 75号洗秸精"><span>18</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27fcd3000000000e000f0b?xsec_token=ABplUfJsxqz-3_QWg0EAFgpj283tGYFD5WthW8MntAYpc=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:49.823%;top:30.093%" title="#19 壹C79 天鹅绒美食编辑部" aria-label="#19 壹C79 天鹅绒美食编辑部"><span>19</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b1d128d0000000014018b71?xsec_token=ABD0Oh7AznokDK_eUEclLygyuodjLDa96_s34jS7WlDEI=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:49.823%;top:36.944%" title="#20 壹C66 萎口" aria-label="#20 壹C66 萎口"><span>20</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2a11d6000000001100ca25?xsec_token=ABe88vFHJDoiRzvaSPXAN8CP0zHALx8sMhpKaL0TIVqw8=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:49.823%;top:41.759%" title="#21 壹C57 偏铝酸钠" aria-label="#21 壹C57 偏铝酸钠"><span>21</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b23b369000000001203bd84?xsec_token=ABsrDoaRRxB4nDhEkM2AP_kLe4wh3Hcf_qZWKZYyMiDQQ=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:63.874%;top:39.907%" title="#22 创087 伽亚蒙烫色银卡复制画" aria-label="#22 创087 伽亚蒙烫色银卡复制画"><span>22</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27ee040000000015024a93?xsec_token=ABplUfJsxqz-3_QWg0EAFgpsqLS7y9tBjp-vvQ6mCqZHo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:69.814%;top:51.667%" title="#23 创160 宇清 OC 摊" aria-label="#23 创160 宇清 OC 摊"><span>23</span></a>
+<a class="hotspot" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27c3100000000013008b41?xsec_token=ABplUfJsxqz-3_QWg0EAFgps76JYv9jRVJ6H2dhMy-yVE=&amp;xsec_source=" target="_blank" rel="noopener noreferrer" style="left:58.644%;top:63.889%" title="#24 创208 又没人看" aria-label="#24 创208 又没人看"><span>24</span></a>
+  </div></div>
+</div>
+<div class="stop-list">
+<article class="stop-card">
+  <div class="stop-num">13</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹Q26</span><span class="stop-name">主花无料条</span><span class="author">@我是自愿当狗的吗</span></div>
+    <p class="summary">舟棘境街道。摊位放了一点主花无料，领取条件见原笔记 p2。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2cbf6c000000000c00d7bc?xsec_token=ABaczwpZcpG2ioYuuswsrgoaooKFaEVK-Slj0h6WppxfU=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：主花无料条 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">14</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹S01-03</span><span class="stop-name">野菜包子</span><span class="author">@野菜包子</span></div>
+    <p class="summary">明日方舟 黍 / 特w / 家电组同人制品，摊位号 壹S01-03。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b265afa0000000015024a7e?xsec_token=ABWPqa3mQn07cqE7X4XDM0BrUMiEmKeDvn-WpQC2vUr1w=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：野菜包子摊宣 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">15</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹R01-02</span><span class="stop-name">全特种纸本子特典</span><span class="author">@北冥有物</span></div>
+    <p class="summary">明日方舟岁家；把各种特种纸裱成本子做特典，CP33 首发新刊。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2a2cdb000000000902f636?xsec_token=ABe88vFHJDoiRzvaSPXAN8CDb8gFQwkIVtYxTs8M216Aw=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：全特种纸本子特典 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">16</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹N49</span><span class="stop-name">主花无料</span><span class="author">@做里脊饭</span></div>
+    <p class="summary">结城理/鸣上悠主花无料、海报与贴纸；每日十包贴纸可拆，所有制品都给 Day2 预留。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b255bf8000000000202ed1e?xsec_token=AB7j0SkZgxLpSNK3DX_vzKklaLIXFhhO5rYi8sYMCygzA=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：结城理鸣上悠主花无料 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">17</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹G41</span><span class="stop-name">大炎女仆</span><span class="author">@豹虎子</span></div>
+    <p class="summary">明日方舟大炎女仆/岁家；易乐园相关制品与随机无料，抓到请吃。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b28ba41000000000e0021aa?xsec_token=ABFleHqZV5f30E7IVzbyHDReAfKqnFp0zNJ0oEvcifRiE=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：大炎女仆摊宣 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">18</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹G56</span><span class="stop-name">75号洗秸精</span><span class="author">@75号洗秸精</span></div>
+    <p class="summary">明日方舟 特w / 家电组同人本与摊宣；收藏夹里两篇笔记是同一摊。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2bd8c1000000001b029a4a?xsec_token=ABfDVb566ZJWkDz-r62x8VqQ5e1M1RB49cI6VNW5Ly04Q=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：超简单做了摊宣 <span>↗</span></a><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27f973000000000a03ca1b?xsec_token=ABplUfJsxqz-3_QWg0EAFgpk4pckDNcBPl3FH6MZzpLDw=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：做了本特w的本 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">19</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹C79</span><span class="stop-name">天鹅绒美食编辑部</span><span class="author">@热芝士汤</span></div>
+    <p class="summary">主花制品摊（委托在柠小檬君摊位）。小狗拜拜挂件无料需到 贰T23 领取，规则见笔记。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27fcd3000000000e000f0b?xsec_token=ABplUfJsxqz-3_QWg0EAFgpj283tGYFD5WthW8MntAYpc=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：主花制品摊宣 / 无料规则 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">20</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹C66</span><span class="stop-name">萎口</span><span class="author">@萎口</span></div>
+    <p class="summary">主花本试阅与摊位菜单；布展日仅限交换，双日 10:30 左右开摊。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b1d128d0000000014018b71?xsec_token=ABD0Oh7AznokDK_eUEclLygyuodjLDa96_s34jS7WlDEI=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：主花本试阅 <span>↗</span></a><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27f683000000000f02903f?xsec_token=ABplUfJsxqz-3_QWg0EAFgputYwfLjc8M_Tp_d1I2v6ro=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：摊宣&amp;菜单 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">21</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">壹C57</span><span class="stop-name">偏铝酸钠</span><span class="author">@实也也也</span></div>
+    <p class="summary">壹C57 寄售；女神异闻录3/4 偏铝酸钠、鬼哈姆制品。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2a11d6000000001100ca25?xsec_token=ABe88vFHJDoiRzvaSPXAN8CP0zHALx8sMhpKaL0TIVqw8=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：偏铝酸钠篇 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">22</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">创087</span><span class="stop-name">伽亚蒙烫色银卡复制画</span><span class="author">@17271</span></div>
+    <p class="summary">创087；伽亚蒙烫色银卡复制画（OC 绘画）。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b23b369000000001203bd84?xsec_token=ABsrDoaRRxB4nDhEkM2AP_kLe4wh3Hcf_qZWKZYyMiDQQ=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：创087 复制画 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">23</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">创160</span><span class="stop-name">宇清 OC 摊</span><span class="author">@宇清</span></div>
+    <p class="summary">创160；OC 同人制品/摊宣，作者宇清。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27ee040000000015024a93?xsec_token=ABplUfJsxqz-3_QWg0EAFgpsqLS7y9tBjp-vvQ6mCqZHo=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：创160 宇清 <span>↗</span></a></div>
+  </div>
+</article>
+<article class="stop-card">
+  <div class="stop-num">24</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">创208</span><span class="stop-name">又没人看</span><span class="author">@又没人看</span></div>
+    <p class="summary">创208；原创绘画/新品摊宣，地点在创摊区。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b27c3100000000013008b41?xsec_token=ABplUfJsxqz-3_QWg0EAFgps76JYv9jRVJ6H2dhMy-yVE=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：创208 摊宣 <span>↗</span></a></div>
+  </div>
+</article>
+</div>
+</section><section id="tab-extra" class="tab-panel" data-panel="extra">
+<div class="hall-header">
+  <div class="hall-title"><span class="hall-badge star">✦</span><div><h2>街道与待公布点位</h2><p>没有精确摊位号或随缘出现的点位，顺路/出发前再看</p></div></div>
+</div>
+<div class="stop-list"><article class="stop-card extra-card">
+  <div class="stop-num star">✦</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">SPN-SD 街道</span><span class="stop-name">街道活动</span><span class="tag">4.1 顺路</span><span class="author">@COMICUP囧猫娘</span></div>
+    <p class="summary">4.1 欧美联盟专区 SPN-SD 街道活动；在街道交换任意制品可得街道无料窗花一份或色纸一张（路线 5 号 O 排旁）。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b09af7a000000001f015104?xsec_token=AB1hZXegtedbxzEITP7ywR2O3SC-MYgX4bTYS6gZCmjgI=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：SPN-SD 街道开启 <span>↗</span></a></div>
+  </div>
+</article><article class="stop-card extra-card">
+  <div class="stop-num star">✦</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">主花街 / 任天街</span><span class="stop-name">随缘交换</span><span class="tag">无固定摊位</span><span class="author">@蛋蛋蛋蛋蛋蛋蛋蛋蛋</span></div>
+    <p class="summary">无固定摊位：D1 主花街、D2 任天街，小卡/贴纸拍肩就能拿，可随缘偶遇交换。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6ac0fd3e0000000013018f99?xsec_token=ABlnnR20_F4OeYD3x6eqjz-QarC6i5RNENgxDb89-fCuA=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：主花无料约换 <span>↗</span></a></div>
+  </div>
+</article><article class="stop-card extra-card">
+  <div class="stop-num star">✦</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">灰色行者街道</span><span class="stop-name">井师傅炒</span><span class="tag">摊号未公布</span><span class="author">@井师傅炒</span></div>
+    <p class="summary">驱魔少年（灰色行者街道）新刊；作者暂未公布摊位号，出发前可再看原笔记评论区。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b2362840000000013007003?xsec_token=ABsrDoaRRxB4nDhEkM2AP_kCfuUI-2A1vBi6Pmw-RGRek=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：这次的新刊 <span>↗</span></a></div>
+  </div>
+</article><article class="stop-card extra-card">
+  <div class="stop-num star">✦</div>
+  <div class="stop-body">
+    <div class="stop-head"><span class="booth">7日集市</span><span class="stop-name">无料配布</span><span class="tag">摊号未公布</span><span class="author">@7日集市</span></div>
+    <p class="summary">明日方舟/女神异闻录3 等无料配布先行预告；摊位号与领取细则以作者后续摊宣为准。</p>
+    <div class="links"><a class="btn-link" href="https://www.xiaohongshu.com/board/6b29ee970000000031013c2d/6b21d6d1000000002a0134f6?xsec_token=AB0dD6-Uol-DMr9rZrat8vioea-6MY7W-hhDI_Dnmd0gc=&amp;xsec_source=" target="_blank" rel="noopener noreferrer">原笔记：7日集市无料配布 <span>↗</span></a></div>
+  </div>
+</article></div>
+<div class="note-strip"><b>信息来源：</b>小红书「CP33」收藏夹（32 篇笔记）整理；摊位号与开摊时间如与作者最新评论不同，以作者原笔记为准。</div>
+</section>
+<footer>
+  路线信息整理自小红书「CP33」收藏夹 · 以作者原笔记/评论最新信息为准
+</footer>
+</div>
+<script>
+(function(){
+  const tabs=[...document.querySelectorAll('.tab')];
+  const panels=[...document.querySelectorAll('.tab-panel')];
+  function show(key){
+    if(!document.getElementById('tab-'+key)) key='overview';
+    tabs.forEach(t=>t.classList.toggle('active',t.dataset.tab===key));
+    panels.forEach(p=>p.classList.toggle('active',p.dataset.panel===key));
+    if(location.hash.slice(1)!==key) history.replaceState(null,'','#'+key);
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab)));
+  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.goto)));
+  window.addEventListener('hashchange',()=>show(location.hash.slice(1)||'overview'));
+  show(location.hash.slice(1)||'overview');
+})();
+</script>
+</body>
+</html>
